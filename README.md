@@ -1,43 +1,42 @@
 # GPT Dragon Startup · 银白龙娘开屏
 
-Windows 10 / 11 的 ChatGPT 桌面端启动动画：高亮线稿、材质显现、睁眼，随后淡出到真正的 ChatGPT 窗口。银白发、暗紫背景、收束逆光，1080p / 120 FPS / 无声。
+Windows 10/11 和 macOS 13+ 的 ChatGPT / Codex 启动动画，复用同一套 1080p / 120 FPS 银白龙娘素材。
 
-安装前请阅读 [Windows 安装操作、改动路径与卸载说明](docs/WINDOWS_INSTALL.md)。
+## 绑定启动与资源占用
 
-- [Windows 源码安装包](downloads/GPT_Dragon_Startup_Windows.zip)
-- [最新完整预览：1080p / 120 FPS](previews/GPT_Dragon_Atmosphere_120FPS.mp4)
-- [最新轻量预览：720p / 120 FPS](previews/GPT_Dragon_Atmosphere_720p_120FPS.mp4)
+使用新的 **ChatGPT (Dragon)**（Windows）或 **ChatGPTDragonLauncher**（Mac）入口，一次打开 GPT 和动画。启动器随后退出；动画辅助程序在 GPT **进程退出**后退出，不保留常驻监听进程。最小化、隐藏到托盘、关闭窗口但进程仍运行不等于退出。它不是 Windows 系统服务。
 
-## 安装
+完全无常驻的代价：直接打开原来的 GPT 图标、外部链接或其他启动入口不会自动带动画。原图标和应用本体不修改。安装器默认注册当前用户登录自启到新启动入口，兼容 GPT 先启动的情况。辅助程序首次等待目标窗口最长约 120 秒，避免启动失败后无限留在后台；Mac 已检测到进程时继续由进程退出事件管理生命周期。
 
-1. 下载仓库 ZIP 或提供的安装包，完整解压。
-2. 如正在使用其他 GPT 启动动画，请先从托盘退出旧辅助程序，避免叠加。
-3. 双击 `Install.cmd`。程序使用 Windows 自带的 .NET Framework C# 编译器，正常无需管理员权限，也不下载第三方运行库。
-4. 安装完成后打开 ChatGPT，托盘月亮图标 →「播放一次开屏动画」。安装时已经打开 ChatGPT 的情况不会自动补播。
+视频、过渡帧和静态背景都使用**等比适应窗口**，不会为铺满而裁切。窗口比例不同时，开屏留黑边，进入界面后的空白部分透明。保持原始 16:9 构图，不强行拉伸。
 
-安装位置：`%LOCALAPPDATA%\Programs\GPTDragonStartup`。默认注册当前用户登录自启，在开始菜单添加设置入口。要关闭自启，可在「任务管理器 → 启动应用」禁用 GPTDragonStartup。也可以用 PowerShell 执行 `./install.ps1 -NoAutoStart`（新安装时不注册自启）。
+## Windows
 
-这是一层独立浮窗，不修改 ChatGPT 程序文件。实际播放帧率取决于显示器刷新率、系统解码器与显卡；120 FPS 是视频规格，不是运行帧率保证。Windows N 版本可能需要系统 Media Feature Pack。
+下载 [Windows 源码安装包](downloads/GPT_Dragon_Startup_Windows.zip)，完整解压，双击 `Install.cmd`。安装器使用 Windows 自带编译器生成程序；成功后命令窗口结束，仅失败时暂停显示错误。默认不弹设置窗口。
 
-## 设置与卸载
+新入口在桌面和开始菜单：**ChatGPT (Dragon)**。**GPT Dragon Startup** 开始菜单入口可打开设置。自动识别不到目标程序时，使用 `install.ps1 -GPTPath "C:\路径\ChatGPT.exe"` 指定。
 
-- 开屏淡出从 6.15 秒开始，持续 0.9 秒，媒体末尾预留静止画面衔接。
-- 默认保留 16% 不透明度的静态背景，节省持续解码。可在托盘关闭背景或调节浓度。
-- 配置：`%APPDATA%\GPTDragonStartup\config.json`。
-- 日志：`%LOCALAPPDATA%\GPTDragonStartup\log.txt`。
-- 卸载：托盘菜单「卸载 GPT 龙娘启动动画…」。会删除本程序、设置、自启项与开始菜单入口；不会删除其他动画程序或 ChatGPT。
-- 升级时，旧安装会保存在相邻 `.backup-日期时间` 目录，确认新版正常后可手动删除备份。
+[Windows 安装路径、自启动和卸载说明](docs/WINDOWS_INSTALL.md)
 
-## 素材
+## macOS
 
-- `assets/intro.mp4`：7.5 秒，1920×1080，120 FPS。已去掉评审视频中模拟的聊天界面。
-- `assets/intro-last.png`：开屏静止末帧。
-- `assets/loop.mp4`：2 秒静止兼容循环；默认启用静态背景，不会持续播放它。
+下载 [Mac 源码安装包](downloads/GPT_Dragon_Startup_macOS_Source.zip)，完整解压，双击 `macos/Install.command`，或运行 `bash macos/install.sh`。源码包需要 Xcode Command Line Tools；脚本不会自行安装工具。
 
-## 验证范围
+如果已取得 **GPT_Dragon_Startup_macOS.zip 预编译包**，用相同入口安装即可，不需要本地编译。GitHub Actions 构建产物提供 Apple Silicon + Intel 通用 `.app`；编译验证结果以 Actions 为准。
 
-媒体已在制作环境检查；Windows 编译和本机窗口跟随尚需在目标 Windows 电脑完成。不能把云端媒体检查视为已在本机安装成功。
+安装后使用 `~/Applications/ChatGPTDragonLauncher.app`，可自行固定到 Dock。辅助程序仅显示菜单栏图标，无设置窗口或 Dock 常驻窗口。Terminal 任务完成后可关闭；Terminal 是否自动关窗口由系统偏好控制。
 
-## 来源
+[Mac 安装路径、自启动和卸载说明](docs/MACOS_INSTALL.md)
 
-窗口跟随、托盘及播放框架基于 [wynneceles/ai-boot-animations](https://github.com/wynneceles/ai-boot-animations)。仅上游代码及其改编部分遵循上游 GPL-3.0；不为整个仓库、动画素材或其他独立文件统一授予 GPL。具体范围及署名见 [NOTICE.md](NOTICE.md)。
+## 最新视频
+
+- [1080p / 120 FPS 完整预览](previews/GPT_Dragon_Atmosphere_120FPS.mp4)
+- [720p / 120 FPS 轻量预览](previews/GPT_Dragon_Atmosphere_720p_120FPS.mp4)
+
+安装素材为 `assets/intro.mp4`：7.5 秒、900 帧，去掉预览中模拟的聊天界面；6.15 秒开始淡出到真实窗口。默认 16% 静态背景、无声播放。120 FPS 是媒体规格，不保证设备实际输出帧率。
+
+## 验证与许可
+
+构建工作流只编译程序和打包，不在你的电脑执行安装。真实窗口跟随、动画视觉、登录顺序和退出释放仍需实机验收。
+
+本仓库没有统一项目许可证。上游及其改编代码保留必须的 GPL 条款，其他独立新增文件和动画素材不因此被统一授权为 GPL。具体范围见 [NOTICE.md](NOTICE.md)。

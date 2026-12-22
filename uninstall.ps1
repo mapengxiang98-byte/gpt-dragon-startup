@@ -15,6 +15,9 @@ Remove-ItemProperty -Path $run -Name $name -ErrorAction SilentlyContinue
 Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\DirectX\UserGpuPreferences' -Name (Join-Path $dest "$name.exe") -ErrorAction SilentlyContinue
 $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'GPT Dragon Startup.lnk'
 Remove-Item -LiteralPath $shortcut -Force -ErrorAction SilentlyContinue
+foreach ($folder in @([Environment]::GetFolderPath('Programs'),[Environment]::GetFolderPath('DesktopDirectory'))) {
+  Remove-Item -LiteralPath (Join-Path $folder 'ChatGPT (Dragon).lnk') -Force -ErrorAction SilentlyContinue
+}
 foreach ($p in @((Join-Path $env:APPDATA $name),(Join-Path $env:LOCALAPPDATA $name))) {
   if (Test-Path $p) { Remove-Item -LiteralPath $p -Recurse -Force }
 }

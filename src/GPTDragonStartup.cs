@@ -986,7 +986,7 @@ namespace GPTDragonStartup
             var m = new MediaElement
             {
                 LoadedBehavior = MediaState.Manual, UnloadedBehavior = MediaState.Manual,
-                Stretch = Stretch.UniformToFill, IsMuted = muted, ScrubbingEnabled = muted,
+                Stretch = Stretch.Uniform, IsMuted = muted, ScrubbingEnabled = muted,
                 Source = new Uri(Asset(file), UriKind.Absolute)
             };
             if (muted)
@@ -1146,7 +1146,7 @@ namespace GPTDragonStartup
             if (still == null && stillGone != null) { still = stillGone; stillGone = null; } // 刚关掉又打开：接回正在淡出的那张
             if (still == null)
             {
-                still = new Image { Source = img, Stretch = Stretch.UniformToFill, Opacity = fade > 0 ? 0 : 1 }; // 跟视频一样铺满裁切
+                still = new Image { Source = img, Stretch = Stretch.Uniform, Opacity = fade > 0 ? 0 : 1 }; // 等比适应窗口，完整显示画面
                 RenderOptions.SetBitmapScalingMode(still, BitmapScalingMode.HighQuality);
                 Panel.SetZIndex(still, 5);
                 grid.Children.Add(still);
@@ -2347,6 +2347,8 @@ namespace GPTDragonStartup
         readonly string[] args;
         bool testMode;
         bool menuLoading;
+        uint? boundPid;
+        readonly DateTime boundStarted = DateTime.UtcNow;
 
         public App(string[] args) { this.args = args; ShutdownMode = ShutdownMode.OnExplicitShutdown; }
 
@@ -2393,9 +2395,9 @@ namespace GPTDragonStartup
             SetupTray();
             if (Has("--settings")) OpenSettings();
 
-            // 开机时 ChatGPT 已经开着：不补播
+            // 登录自启存在先后差异：交给 Watch 为已运行的目标补播一次。
             var t0 = Finder.Find();
-            if (t0.Valid && !testMode) seenPids.Add(t0.Pid);
+            if (t0.Valid && !testMode && Has("--resume-loop")) seenPids.Add(t0.Pid);
             if (t0.Valid && !testMode && Has("--resume-loop")) { Start(t0, false); if (show != null && Has("--paused")) show.StartPaused = true; } // 切换显卡重启前正在放：接着放循环背景
 
             watch = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
@@ -2424,7 +2426,18 @@ namespace GPTDragonStartup
         // 每 0.4 秒看一眼：ChatGPT 有没有新开（新的进程号 = 新启动）
         void Watch()
         {
+            if (Has("--bound-session"))
+            {
+                if (boundPid.HasValue)
+                {
+                    try { using (var p = Process.GetProcessById((int)boundPid.Value)) { if (p.HasExited) { Quit(); return; } } }
+                    catch (ArgumentException) { Quit(); return; }
+                }
+                else if ((DateTime.UtcNow - boundStarted).TotalSeconds > 120)
+                { Log.W("Bound session: no GPT window appeared within 120 seconds; exiting."); Quit(); return; }
+            }
             var t = Finder.Find();
+            if (Has("--bound-session") && t.Valid && !boundPid.HasValue) boundPid = t.Pid;
             if (!t.Valid || seenPids.Contains(t.Pid)) return;
             seenPids.Add(t.Pid);
             if (testMode) return;
@@ -2511,7 +2524,7 @@ namespace GPTDragonStartup
             if (r != MessageBoxResult.OK) { if (settings != null) settings.Refresh(); return; }
             if (!GpuPref.Set(pref)) { MessageBox.Show("没改成，详情见日志。", "切换渲染显卡"); return; }
             bool resume = show != null && show.Playing;
-            string a = "--restart-after " + Process.GetCurrentProcess().Id + (resume ? " --resume-loop" + (show.Paused ? " --paused" : "") : "") + (settings != null && settings.IsVisible ? " --settings" : "");
+            string a = (Has("--bound-session") ? "--bound-session " : "") + "--restart-after " + Process.GetCurrentProcess().Id + (resume ? " --resume-loop" + (show.Paused ? " --paused" : "") : "") + (settings != null && settings.IsVisible ? " --settings" : "");
             try
             {
                 Process.Start(new ProcessStartInfo(Process.GetCurrentProcess().MainModule.FileName, a) { UseShellExecute = false });
@@ -2796,7 +2809,7 @@ namespace GPTDragonStartup
                 if (!created)
                 {
                     // 已经在运行：再打开一次 = 弹出设置窗口
-                    showEvent.Set();
+                    if (Array.IndexOf(args, "--settings") >= 0) showEvent.Set();
                     return 0;
                 }
             }

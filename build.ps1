@@ -26,8 +26,13 @@ $refs = @("$wpf\PresentationFramework.dll", "$wpf\PresentationCore.dll", "$wpf\W
 $cscArgs = @('/nologo', '/target:winexe', '/optimize+', '/codepage:65001', '/platform:anycpu', "/win32icon:$icoPath", "/out:$Out\GPTDragonStartup.exe") + $refs + @("$PSScriptRoot\src\GPTDragonStartup.cs")
 & $csc @cscArgs
 if ($LASTEXITCODE -ne 0) { throw "编译失败" }
+$launcherArgs = @('/nologo', '/target:winexe', '/optimize+', '/codepage:65001', '/platform:anycpu', "/win32icon:$icoPath", "/out:$Out\ChatGPTDragonLauncher.exe", "/r:$fw\System.Windows.Forms.dll", "/r:$fw\System.Web.Extensions.dll", "/r:$fw\System.Core.dll", "$PSScriptRoot\src\Launcher.cs")
+& $csc @launcherArgs
+if ($LASTEXITCODE -ne 0) { throw "Launcher compilation failed" }
 New-Item -ItemType Directory -Force -Path "$Out\assets" | Out-Null
 Copy-Item "$PSScriptRoot\assets\*" "$Out\assets\" -Force
 Copy-Item "$PSScriptRoot\uninstall.ps1" "$Out\" -Force
 Write-Host "编译完成：$Out\GPTDragonStartup.exe"
 
+
+Remove-Item -LiteralPath $icoDir -Recurse -Force -ErrorAction SilentlyContinue
