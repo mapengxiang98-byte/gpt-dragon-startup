@@ -35,7 +35,7 @@ jobs:
           bash -n macos/build.sh macos/install.sh macos/uninstall.sh macos/Install.command macos/Uninstall.command
           bash macos/build.sh
           for app in GPTDragonStartup ChatGPTDragonLauncher; do
-            lipo -verify_arch arm64 x86_64 "macos/build/$app.app/Contents/MacOS/$app"
+            lipo "macos/build/$app.app/Contents/MacOS/$app" -verify_arch arm64 x86_64
             codesign --verify --strict "macos/build/$app.app"
             plutil -lint "macos/build/$app.app/Contents/Info.plist"
           done
