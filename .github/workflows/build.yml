@@ -26,7 +26,7 @@ jobs:
         run: |
           $fw = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
           $refs = @("$fw\WPF\PresentationFramework.dll", "$fw\WPF\PresentationCore.dll", "$fw\WPF\WindowsBase.dll", "$fw\System.Xaml.dll") | ForEach-Object { "/r:$_" }
-          & "$fw\csc.exe" /nologo /target:exe /out:build/CoverLayoutTests.exe @refs src/CoverLayout.cs tests/CoverLayoutTests.cs
+          & "$fw\csc.exe" /nologo /target:exe "/out:$PWD\build\CoverLayoutTests.exe" @refs "$PWD\src\CoverLayout.cs" "$PWD\tests\CoverLayoutTests.cs"
           if ($LASTEXITCODE -ne 0) { throw 'Layout test compilation failed' }
           & ./build/CoverLayoutTests.exe
           if ($LASTEXITCODE -ne 0) { throw 'Layout render test failed' }

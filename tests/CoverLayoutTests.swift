@@ -1,4 +1,5 @@
 import Foundation
+import CoreGraphics
 
 @main struct CoverLayoutTests {
     static func near(_ actual: CGFloat, _ expected: CGFloat) {

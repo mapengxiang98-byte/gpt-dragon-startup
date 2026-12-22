@@ -1,4 +1,5 @@
 import Foundation
+import CoreGraphics
 
 // All bundled media uses the same 1920:1080 composition. Keep the right edge
 // attached to the viewport; split any vertical overflow equally above/below.
