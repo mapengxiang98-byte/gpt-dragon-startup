@@ -361,20 +361,35 @@ func lastFrameImage(of url: URL) -> CGImage? {
 // MARK: - 视图
 
 final class PlayerView: NSView {
-    var playerLayer = AVPlayerLayer()   // 换循环样式叠化完会换成新视频的画面层
+    var playerLayer = AVPlayerLayer()
+    let mediaLayer = CALayer() // Shared, oversized canvas for video, stills and transition snapshots.
     override init(frame: NSRect) {
         super.init(frame: frame)
         wantsLayer = true
         layer = CALayer()
         layer!.backgroundColor = NSColor.black.cgColor
-        layer!.cornerRadius = 17          // 跟 ChatGPT 窗口圆角对齐（macOS 26 上实测约 17pt）
+        layer!.cornerRadius = 17
         layer!.masksToBounds = true
-        playerLayer.videoGravity = .resizeAspect
-        playerLayer.frame = bounds
-        playerLayer.autoresizingMask = [.layerWidthSizable, .layerHeightSizable]
-        layer!.addSublayer(playerLayer)
+        layer!.addSublayer(mediaLayer)
+        playerLayer.videoGravity = .resize
+        mediaLayer.addSublayer(playerLayer)
+        layoutMedia()
     }
     required init?(coder: NSCoder) { fatalError() }
+    override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        layoutMedia()
+    }
+    override func layout() {
+        super.layout()
+        layoutMedia()
+    }
+    private func layoutMedia() {
+        CATransaction.begin(); CATransaction.setDisableActions(true)
+        mediaLayer.frame = rightAnchoredCoverFrame(in: bounds)
+        for child in mediaLayer.sublayers ?? [] { child.frame = mediaLayer.bounds }
+        CATransaction.commit()
+    }
 }
 
 final class SkipButtonView: NSView {
@@ -936,10 +951,10 @@ final class Show {
             let snap = CALayer()
             if let cur = currentFrameImage() {
                 snap.contents = cur
-                snap.contentsGravity = .resizeAspect
-                snap.frame = playerView.bounds
+                snap.contentsGravity = .resize
+                snap.frame = playerView.mediaLayer.bounds
                 snap.autoresizingMask = [.layerWidthSizable, .layerHeightSizable]
-                playerView.layer!.addSublayer(snap)
+                playerView.mediaLayer.addSublayer(snap)
             }
             enterStatic(img, fade: 0, stopAfter: 0.9)
             CATransaction.begin()
@@ -957,10 +972,10 @@ final class Show {
         let snap = CALayer()
         if let img = currentFrameImage() {
             snap.contents = img
-            snap.contentsGravity = .resizeAspect
-            snap.frame = playerView.bounds
+            snap.contentsGravity = .resize
+            snap.frame = playerView.mediaLayer.bounds
             snap.autoresizingMask = [.layerWidthSizable, .layerHeightSizable]
-            playerView.layer!.addSublayer(snap)
+            playerView.mediaLayer.addSublayer(snap)
         }
         player.seek(to: timeline.loopStart, toleranceBefore: .zero, toleranceAfter: .zero) { _ in
             DispatchQueue.main.async {
@@ -1107,12 +1122,12 @@ final class Show {
         }
         np.replaceCurrentItem(with: it)
         let layer = AVPlayerLayer(player: np)
-        layer.videoGravity = .resizeAspect
+        layer.videoGravity = .resize
         CATransaction.begin(); CATransaction.setDisableActions(true)
-        layer.frame = playerView.bounds
+        layer.frame = playerView.mediaLayer.bounds
         layer.autoresizingMask = [.layerWidthSizable, .layerHeightSizable]
         layer.opacity = 0
-        playerView.layer!.insertSublayer(layer, above: playerView.playerLayer)
+        playerView.mediaLayer.insertSublayer(layer, above: playerView.playerLayer)
         CATransaction.commit()
         swapPlayer = np; swapLayer = layer; swapURL = url; swapFading = false; swapStale = false
         np.play()
@@ -1326,10 +1341,10 @@ final class Show {
         stillLayer.removeAllAnimations()
         CATransaction.begin(); CATransaction.setDisableActions(true)
         stillLayer.contents = img
-        stillLayer.contentsGravity = .resizeAspect   // 与视频层一致：等比缩放，完整显示画面
-        stillLayer.frame = playerView.bounds
+        stillLayer.contentsGravity = .resize   // 共用等比放大的 16:9 画布，右侧锁定、纵向居中
+        stillLayer.frame = playerView.mediaLayer.bounds
         stillLayer.autoresizingMask = [.layerWidthSizable, .layerHeightSizable]
-        if stillLayer.superlayer == nil { playerView.layer!.insertSublayer(stillLayer, above: playerView.playerLayer) }
+        if stillLayer.superlayer == nil { playerView.mediaLayer.insertSublayer(stillLayer, above: playerView.playerLayer) }
         stillLayer.opacity = fade > 0 ? cur : 1
         CATransaction.commit()
         if fade > 0 {

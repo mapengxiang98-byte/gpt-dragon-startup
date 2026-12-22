@@ -23,7 +23,7 @@ if ($LASTEXITCODE -ne 0) { throw "图标生成失败" }
 $refs = @("$wpf\PresentationFramework.dll", "$wpf\PresentationCore.dll", "$wpf\WindowsBase.dll",
           "$fw\System.Xaml.dll", "$fw\System.Windows.Forms.dll", "$fw\System.Drawing.dll",
           "$fw\System.Web.Extensions.dll", "$fw\System.Core.dll", "$fw\System.Management.dll") | ForEach-Object { "/r:$_" }
-$cscArgs = @('/nologo', '/target:winexe', '/optimize+', '/codepage:65001', '/platform:anycpu', "/win32icon:$icoPath", "/out:$Out\GPTDragonStartup.exe") + $refs + @("$PSScriptRoot\src\GPTDragonStartup.cs")
+$cscArgs = @('/nologo', '/target:winexe', '/optimize+', '/codepage:65001', '/platform:anycpu', "/win32icon:$icoPath", "/out:$Out\GPTDragonStartup.exe") + $refs + @("$PSScriptRoot\src\GPTDragonStartup.cs", "$PSScriptRoot\src\CoverLayout.cs")
 & $csc @cscArgs
 if ($LASTEXITCODE -ne 0) { throw "编译失败" }
 $launcherArgs = @('/nologo', '/target:winexe', '/optimize+', '/codepage:65001', '/platform:anycpu', "/win32icon:$icoPath", "/out:$Out\ChatGPTDragonLauncher.exe", "/r:$fw\System.Windows.Forms.dll", "/r:$fw\System.Web.Extensions.dll", "/r:$fw\System.Core.dll", "$PSScriptRoot\src\Launcher.cs")

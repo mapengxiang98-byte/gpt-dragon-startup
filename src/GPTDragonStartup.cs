@@ -679,7 +679,8 @@ namespace GPTDragonStartup
         Window overlay, top;
         IntPtr overlayH, topH;
         HostForm host; HwndSource childSrc; IntPtr childH;   // hosted 模式：外壳窗口和里面的 WPF 画面
-        Grid grid, root;
+        RightAnchoredCoverPanel grid;
+        Grid root;
         int styleFixes;
         MediaElement intro, loopA, loopB, activeLoop;
         // 换播放器时：新的那个真正出帧之前，旧的一直盖在上面（不然机器忙的时候会闪黑）
@@ -768,7 +769,7 @@ namespace GPTDragonStartup
             Target = t; config = c; this.withIntro = withIntro; this.onDone = onDone;
             sword = c.IsSword; introFile = Config.IntroFileFor(sword); stillFile = Config.StillFileFor(sword); loopSword = c.IsSwordLoop;
 
-            grid = new Grid { Background = withIntro ? Brushes.Black : Brushes.Transparent, ClipToBounds = true };
+            grid = new RightAnchoredCoverPanel { Background = withIntro ? Brushes.Black : Brushes.Transparent };
             if (withIntro) Log.W("开屏：" + introFile);
             PickLoopFile();
             // 直接开背景 + 静态背景：根本不建循环播放器，直接盖最后一帧
@@ -986,7 +987,7 @@ namespace GPTDragonStartup
             var m = new MediaElement
             {
                 LoadedBehavior = MediaState.Manual, UnloadedBehavior = MediaState.Manual,
-                Stretch = Stretch.Uniform, IsMuted = muted, ScrubbingEnabled = muted,
+                Stretch = Stretch.Fill, IsMuted = muted, ScrubbingEnabled = muted,
                 Source = new Uri(Asset(file), UriKind.Absolute)
             };
             if (muted)
@@ -1146,7 +1147,7 @@ namespace GPTDragonStartup
             if (still == null && stillGone != null) { still = stillGone; stillGone = null; } // 刚关掉又打开：接回正在淡出的那张
             if (still == null)
             {
-                still = new Image { Source = img, Stretch = Stretch.Uniform, Opacity = fade > 0 ? 0 : 1 }; // 等比适应窗口，完整显示画面
+                still = new Image { Source = img, Stretch = Stretch.Fill, Opacity = fade > 0 ? 0 : 1 }; // 由共用 16:9 裁切容器等比放大；右侧锁定、纵向居中
                 RenderOptions.SetBitmapScalingMode(still, BitmapScalingMode.HighQuality);
                 Panel.SetZIndex(still, 5);
                 grid.Children.Add(still);

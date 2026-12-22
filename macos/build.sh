@@ -13,8 +13,10 @@ for NAME in GPTDragonStartup ChatGPTDragonLauncher; do
   APP="$WORK/$NAME.app"
   mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
   if [[ $NAME == GPTDragonStartup ]]; then SRC=main.swift; ID=io.github.mapengxiang98-byte.gpt-dragon-startup; else SRC=Launcher.swift; ID=io.github.mapengxiang98-byte.gpt-dragon-launcher; fi
+  SOURCES=("$HERE/Sources/$SRC")
+  if [[ $NAME == GPTDragonStartup ]]; then SOURCES+=("$HERE/Sources/CoverLayout.swift"); fi
   for ARCH in arm64 x86_64; do
-    xcrun swiftc -swift-version 5 -O -target "$ARCH-apple-macos13.0" -o "$WORK/$NAME-$ARCH" "$HERE/Sources/$SRC" -framework AppKit -framework AVFoundation
+    xcrun swiftc -swift-version 5 -O -target "$ARCH-apple-macos13.0" -o "$WORK/$NAME-$ARCH" "${SOURCES[@]}" -framework AppKit -framework AVFoundation
   done
   xcrun lipo -create "$WORK/$NAME-arm64" "$WORK/$NAME-x86_64" -output "$APP/Contents/MacOS/$NAME"
   cat > "$APP/Contents/Info.plist" <<PLIST
@@ -25,7 +27,7 @@ for NAME in GPTDragonStartup ChatGPTDragonLauncher; do
 <key>CFBundleName</key><string>$NAME</string>
 <key>CFBundleExecutable</key><string>$NAME</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.1.0</string>
+<key>CFBundleShortVersionString</key><string>1.2.0</string>
 <key>LSMinimumSystemVersion</key><string>13.0</string>
 <key>LSUIElement</key><true/>
 </dict></plist>

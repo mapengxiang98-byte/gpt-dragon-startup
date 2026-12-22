@@ -2,7 +2,7 @@ name: Build Windows and macOS
 on:
   push:
     branches: [main]
-    paths: ['src/**', 'macos/**', 'assets/**', 'build.ps1', '.github/workflows/build.yml']
+    paths: ['src/**', 'macos/**', 'assets/**', 'tests/**', 'build.ps1', '.github/workflows/build.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,6 +21,16 @@ jobs:
           }
           ./build.ps1
           if (-not (Test-Path build/GPTDragonStartup.exe) -or -not (Test-Path build/ChatGPTDragonLauncher.exe)) { throw 'Missing executable' }
+      - name: Render and verify crop behavior through window size changes
+        shell: powershell
+        run: |
+          $fw = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
+          $refs = @("$fw\WPF\PresentationFramework.dll", "$fw\WPF\PresentationCore.dll", "$fw\WPF\WindowsBase.dll", "$fw\System.Xaml.dll") | ForEach-Object { "/r:$_" }
+          & "$fw\csc.exe" /nologo /target:exe /out:build/CoverLayoutTests.exe @refs src/CoverLayout.cs tests/CoverLayoutTests.cs
+          if ($LASTEXITCODE -ne 0) { throw 'Layout test compilation failed' }
+          & ./build/CoverLayoutTests.exe
+          if ($LASTEXITCODE -ne 0) { throw 'Layout render test failed' }
+          Remove-Item build/CoverLayoutTests.exe
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: windows-compiled
@@ -33,6 +43,8 @@ jobs:
       - name: Validate scripts and build universal apps
         run: |
           bash -n macos/build.sh macos/install.sh macos/uninstall.sh macos/Install.command macos/Uninstall.command
+          xcrun swiftc -swift-version 5 macos/Sources/CoverLayout.swift tests/CoverLayoutTests.swift -o "$RUNNER_TEMP/cover-layout-tests"
+          "$RUNNER_TEMP/cover-layout-tests"
           bash macos/build.sh
           for app in GPTDragonStartup ChatGPTDragonLauncher; do
             lipo "macos/build/$app.app/Contents/MacOS/$app" -verify_arch arm64 x86_64
