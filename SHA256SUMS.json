@@ -28,7 +28,7 @@
   "src/GPTDragonStartup.cs": "41ba2ba3a3763f99c22a88053eb8d4d68425a515f3b14de69b2ac1be65bb5347",
   "src/Launcher.cs": "ec3a0fd13c1dca3cac1acc1cfcbf9b9a66ebb167d5b3eb8a37220eee92f3f464",
   "src/MakeIcon.cs": "642ccf1a084eb29669d5226e7d315bac7a8ee077f165254657095d0d01ab4105",
-  "tests/CoverLayoutTests.cs": "1792d8d292ee95709259a979f68f3e77b83b6ad8661f67546bfd161bb25549aa",
+  "tests/CoverLayoutTests.cs": "4326543e51bbb29e4d02f69bd789b9cf03c536373420234af4cc8b03acbac84b",
   "tests/CoverLayoutTests.swift": "aec69afc07c837c02becebbd8e461b98177763c6ad6af7b4415a8a352d49b98c",
   "third-party/licenses/GPL-3.0.txt": "7fe14716ed31cc71fc3bf9af293c368d464a853a70ea86e9995388f6b9e929e5",
   "uninstall.ps1": "88e0e634747101c1c64f8c483021bd8ae4b72a2b1e69d38ede46bb527d8cfd64"

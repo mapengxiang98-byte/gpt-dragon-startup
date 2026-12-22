@@ -16,9 +16,10 @@ internal static class CoverLayoutTests
         panel.UpdateLayout();
         var bitmap = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
         bitmap.Render(panel);
+        Console.WriteLine("Rendered viewport " + width + "x" + height);
         var pixels = new byte[width * height * 4];
         bitmap.CopyPixels(pixels, width * 4, 0);
-        for (int i = 3; i < pixels.Length; i += 4) Require(pixels[i] == 255, "Unfilled viewport pixel");
+        for (int i = 3; i < pixels.Length; i += 4) Require(pixels[i] == 255, "Unfilled viewport pixel in " + width + "x" + height + " at " + ((i / 4) % width) + "," + ((i / 4) / width) + " alpha=" + pixels[i]);
         return pixels;
     }
     static void Pixel(byte[] bytes, int width, int x, int y, Color expected)
@@ -29,9 +30,10 @@ internal static class CoverLayoutTests
     [STAThread]
     static int Main()
     {
+        // Opaque full-image base prevents translucent antialiased seams between colored landmarks.
         // Colored landmarks distinguish left/right anchoring and vertical centering.
         var drawing = new DrawingGroup();
-        drawing.Children.Add(new GeometryDrawing(Brushes.Red, null, new RectangleGeometry(new Rect(0, 0, 640, 1080))));
+        drawing.Children.Add(new GeometryDrawing(Brushes.Red, null, new RectangleGeometry(new Rect(0, 0, 1920, 1080))));
         drawing.Children.Add(new GeometryDrawing(Brushes.Green, null, new RectangleGeometry(new Rect(640, 0, 640, 1080))));
         drawing.Children.Add(new GeometryDrawing(Brushes.Blue, null, new RectangleGeometry(new Rect(1280, 0, 640, 1080))));
         drawing.Children.Add(new GeometryDrawing(Brushes.Yellow, null, new RectangleGeometry(new Rect(0, 0, 1920, 180))));
