@@ -27,7 +27,7 @@ for NAME in GPTDragonStartup ChatGPTDragonLauncher; do
 <key>CFBundleName</key><string>$NAME</string>
 <key>CFBundleExecutable</key><string>$NAME</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.2.0</string>
+<key>CFBundleShortVersionString</key><string>1.2.1</string>
 <key>LSMinimumSystemVersion</key><string>13.0</string>
 <key>LSUIElement</key><true/>
 </dict></plist>
