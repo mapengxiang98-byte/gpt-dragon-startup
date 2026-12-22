@@ -1,0 +1,19 @@
+{
+  ".gitignore": "9eb91be34388cc9b09abb39d4395222948ae684c00fdcf7988a530a8111a1dba",
+  "Install.cmd": "680cec8e760ceade05903005902c4d5960265f3adde98ee842e4b99c4d958143",
+  "NOTICE.md": "76617172b7471db530e067509f6c908d77a4746aac443228734792053f612e26",
+  "README.md": "4cdb99010ee3ee58b919ee90e6680ad4012adee1b2944ba42e7f71dc77c6b0a3",
+  "assets/intro-last.png": "cb32ee3ef464c2031c86dece6437d9b92b7b82da29d4730321e61528eb239eb6",
+  "assets/intro.mp4": "4fb394af7addaff748d2b72074ee6ae476b3824a608180054e321490d0da9c8e",
+  "assets/loop.mp4": "ee1b7b870d640790ba98aab0bb61cc1bdf671328328a702ac3026f259ea1962a",
+  "build.ps1": "863aa8c7e0379f21c30b20273aa061580683cd9e54e18efd09343430c59ab47f",
+  "docs/WINDOWS_INSTALL.md": "06fd84a1afe3bf5ea85f0050c3c3dc57a59393b0d505877cf756acdc1022f70c",
+  "downloads/GPT_Dragon_Startup_Windows.zip": "b6e69b9eec29d2446cd9e918be0eda51f350219512e70fab34f06c9e2369725d",
+  "install.ps1": "94b39c6d097806137d260161e276ee8c69721af7f7ecded073ebbc3d0968e08f",
+  "previews/GPT_Dragon_Atmosphere_120FPS.mp4": "63250be55b3c09ad2b9c25311b883318170ae7c5fc035e4c6b0f919c03905dc2",
+  "previews/GPT_Dragon_Atmosphere_720p_120FPS.mp4": "8b1e568e67d1a119cb86f5a2661b283e8229150d67300512c35b5af96a5a92af",
+  "src/GPTDragonStartup.cs": "03f43fe57c4ff18aeef0401ee59782229a44046f4a52a3552f6ec0af16f36c47",
+  "src/MakeIcon.cs": "642ccf1a084eb29669d5226e7d315bac7a8ee077f165254657095d0d01ab4105",
+  "third-party/licenses/GPL-3.0.txt": "7fe14716ed31cc71fc3bf9af293c368d464a853a70ea86e9995388f6b9e929e5",
+  "uninstall.ps1": "9fcd361cbbbde24a033c0e1345792659969180b17e3137b6e5c146b5563e902f"
+}

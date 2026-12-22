@@ -40,4 +40,4 @@ Windows 10 / 11 的 ChatGPT 桌面端启动动画：高亮线稿、材质显现�
 
 ## 来源
 
-窗口跟随、托盘及播放框架基于 [wynneceles/ai-boot-animations](https://github.com/wynneceles/ai-boot-animations)。代码 GPL-3.0；署名、修改说明及素材说明见 [NOTICE.md](NOTICE.md)。
+窗口跟随、托盘及播放框架基于 [wynneceles/ai-boot-animations](https://github.com/wynneceles/ai-boot-animations)。仅上游代码及其改编部分遵循上游 GPL-3.0；不为整个仓库、动画素材或其他独立文件统一授予 GPL。具体范围及署名见 [NOTICE.md](NOTICE.md)。
